@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>انجمن علمی علوم تربیتی دانشگاه اصفهان</title>
+<style>
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#fff}
+iframe{display:block;width:100%;border:0;min-height:100vh}
+</style>
+</head>
+<body>
+<iframe id="site" title="وب‌سایت انجمن علمی علوم تربیتی دانشگاه اصفهان" src="./نسخه نهایی انجمن.html"></iframe>
+<script>
+const frame=document.getElementById('site');
+const pdfBase='https://raw.githubusercontent.com/rominaghorbani/-ed/main/';
+function adjust(){
+ try{
+  const d=frame.contentDocument;
+  if(!d)return;
+  d.querySelectorAll('footer p').forEach(p=>{
+   if(/طراحی و توسعه وب.?سایت\s*[:：]?\s*رومینا قربانی/.test(p.textContent))p.remove();
+  });
+  const fixLinks=()=>{
+   d.querySelectorAll('a[href]').forEach(a=>{
+    const m=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
+    if(m)a.href=pdfBase+'rastan-'+m[1]+'.pdf';
+   });
+  };
+  fixLinks();
+  if(!d.__rastanObserver){
+   d.__rastanObserver=new MutationObserver(fixLinks);
+   d.__rastanObserver.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
+  }
+  frame.style.height=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight,600)+'px';
+ }catch(e){}
+}
+frame.addEventListener('load',adjust);
+setInterval(adjust,700);
+</script>
+</body>
+</html>
