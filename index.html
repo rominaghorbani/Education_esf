@@ -14,6 +14,7 @@ iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}
 <script>
 const frame=document.getElementById('site');
 const pdfBase='https://raw.githubusercontent.com/rominaghorbani/-ed/main/';
+let savedHomeY=0;
 function repairSite(){
  try{
   const d=frame.contentDocument,w=frame.contentWindow;
@@ -45,9 +46,20 @@ function repairSite(){
    const pdf=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
    if(pdf)a.href=pdfBase+'rastan-'+pdf[1]+'.pdf';
   });
-  // Keep the browser's history scroll position. The inner site's route()
-  // already restores the saved homepage position when navigating back.
-  try{w.history.scrollRestoration='manual';}catch(e){}
+  // Preserve the exact homepage scroll position across internal navigation and browser back.
+  try{
+   w.history.scrollRestoration='manual';
+   if(!w.__associationScrollHook){
+    w.__associationScrollHook=true;
+    d.addEventListener('click',ev=>{
+     const tile=ev.target&&ev.target.closest?ev.target.closest('a.tile[data-r]'):null;
+     if(tile&&(!w.location.hash||w.location.hash==='#home'))savedHomeY=w.scrollY;
+    },true);
+    w.addEventListener('hashchange',()=>{
+     if(!w.location.hash||w.location.hash==='#home')w.setTimeout(()=>w.scrollTo({top:savedHomeY,behavior:'instant'}),0);
+    });
+   }
+  }catch(e){}
  }catch(e){}
 }
 frame.addEventListener('load',repairSite);
