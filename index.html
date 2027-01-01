@@ -21,9 +21,30 @@ function repairSite(){
   const style=d.createElement('style');
   style.textContent='#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}.ev-placeholder{height:220px;border-radius:14px;margin-bottom:10px;display:grid;place-items:center;background:linear-gradient(135deg,#14206b,#2a3fb5);color:#f5b82e;font-size:54px}';
   d.head.appendChild(style);
+  // Reuse the real workshop card from the existing event list.
+  // This preserves its original poster, profile, details and interactions.
+  const featuredTitle='نقشه‌ی راه کنکور ارشد';
   const homeEvent=d.querySelector('#hEv');
-  if(homeEvent){
-   homeEvent.innerHTML='<div class="card ev"><div class="ev-placeholder" aria-hidden="true">🎓</div><span class="tag">کارگاه آموزشی</span><h3>کارگاه آموزشی: نقشه‌ی راه کنکور ارشد، ویژه‌ی گرایش‌های ارشد علوم تربیتی</h3><p>یکشنبه ۱ آذر ۱۴۰۵، ساعت ۱۲ | رایگان</p><p>ارائه‌دهنده: فاطمه فرجی</p><button class="xb" type="button" onclick="this.closest(\'.card\').classList.toggle(\'open\')">توضیحات برنامه ▾</button><div class="xp">کارگاه آموزشی نقشه‌ی راه کنکور ارشد، ویژه‌ی گرایش‌های ارشد علوم تربیتی؛ ارائه‌دهنده: فاطمه فرجی.</div></div>';
+  const archive=d.querySelector('#evGrid');
+  let realFeatured=null;
+  function restoreFeaturedWorkshop(){
+   if(!archive||!homeEvent)return;
+   if(!realFeatured){
+    realFeatured=Array.from(archive.querySelectorAll('.card.ev')).find(card=>(card.innerText||card.textContent||'').includes(featuredTitle))||null;
+    if(realFeatured){
+     homeEvent.replaceChildren(realFeatured.cloneNode(true));
+     realFeatured.remove();
+    }
+   }else{
+    Array.from(archive.querySelectorAll('.card.ev')).forEach(card=>{
+     if((card.innerText||card.textContent||'').includes(featuredTitle))card.remove();
+    });
+   }
+  }
+  restoreFeaturedWorkshop();
+  if(archive){
+   const observer=new MutationObserver(restoreFeaturedWorkshop);
+   observer.observe(archive,{childList:true,subtree:true});
   }
   d.querySelectorAll('footer .fcr').forEach(e=>e.remove());
   d.querySelectorAll('footer a').forEach(a=>{
