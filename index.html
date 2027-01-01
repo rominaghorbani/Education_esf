@@ -37,7 +37,7 @@ function repairSite(){
    const pdf=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
    if(pdf)a.href=pdfBase+'rastan-'+pdf[1]+'.pdf';
   });
-  // Fix the existing workshop list and preserve the exact homepage scroll position.
+  // Keep the homepage position and feature the already-listed workshop only on home.
   try{
    const fix=d.createElement('script');
    fix.textContent=`(function(){
@@ -48,17 +48,14 @@ function repairSite(){
     const KEY='eduHomeScroll';
     let saved=0;
     try{saved=Math.max(0,Number(window.sessionStorage.getItem(KEY)||0))}catch(e){}
-    d.addEventListener('click',function(e){
-     const a=e.target.closest&&e.target.closest('a[href^="#"]');
-     if(!a)return;
+    document.addEventListener('click',function(){
      const current=(window.location.hash.slice(1)||'home').split(':')[0];
-     const target=(a.getAttribute('href')||'').slice(1).split(':')[0];
-     if(current==='home'&&target&&target!=='home'){
+     if(current==='home'){
       saved=window.scrollY;
       try{window.sessionStorage.setItem(KEY,String(saved))}catch(e){}
      }
     },true);
-    w.addEventListener('hashchange',function(){
+    window.addEventListener('hashchange',function(){
      const target=(window.location.hash.slice(1)||'home').split(':')[0];
      if(target==='home'){
       try{saved=Math.max(0,Number(window.sessionStorage.getItem(KEY)||saved))}catch(e){}
