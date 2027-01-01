@@ -13,7 +13,7 @@ iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}
 <iframe id="site" title="وب‌سایت انجمن علمی علوم تربیتی دانشگاه اصفهان" src="./نسخه نهایی انجمن.html"></iframe>
 <script>
 const frame=document.getElementById('site');
-const pdfBase='https://raw.githubusercontent.com/rominaghorbani/-ed/main/';
+const pdfBase='https://github.com/rominaghorbani/-ed/raw/refs/heads/main/';
 function repairSite(){
  try{
   const d=frame.contentDocument,w=frame.contentWindow;
@@ -45,9 +45,39 @@ function repairSite(){
    const pdf=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
    if(pdf)a.href=pdfBase+'rastan-'+pdf[1]+'.pdf';
   });
-  // Keep the browser's history scroll position. The inner site's route()
-  // already restores the saved homepage position when navigating back.
-  try{w.history.scrollRestoration='manual';}catch(e){}
+  // Persist scroll separately for each hash route, including browser back/forward.
+  if(!w.__associationScrollPatch){
+   w.__associationScrollPatch=true;
+   const positions={};
+   let lastRoute=w.location.hash.slice(1)||'home';
+   try{Object.assign(positions,JSON.parse(w.sessionStorage.getItem('association_route_scroll')||'{}'));}catch(e){}
+   try{w.history.scrollRestoration='manual';}catch(e){}
+   w.addEventListener('scroll',()=>{
+    positions[lastRoute]=w.scrollY;
+    try{w.sessionStorage.setItem('association_route_scroll',JSON.stringify(positions));}catch(e){}
+   },{passive:true});
+   w.addEventListener('hashchange',()=>{
+    const nextRoute=w.location.hash.slice(1)||'home';
+    positions[lastRoute]=w.scrollY;
+    try{w.sessionStorage.setItem('association_route_scroll',JSON.stringify(positions));}catch(e){}
+    lastRoute=nextRoute;
+    w.setTimeout(()=>{
+     if(Object.prototype.hasOwnProperty.call(positions,nextRoute)){
+      w.scrollTo({top:positions[nextRoute],behavior:'auto'});
+     }
+    },80);
+   },true);
+  }
+  // Fix every magazine download link, not only links in the footer.
+  d.querySelectorAll('a[href*="rastan-"]').forEach(a=>{
+   const match=(a.getAttribute('href')||'').match(/rastan-([1-4])\\.pdf/);
+   if(match){
+    a.href=pdfBase+'rastan-'+match[1]+'.pdf?download=1';
+    a.setAttribute('download','rastan-'+match[1]+'.pdf');
+    a.removeAttribute('target');
+    a.rel='noopener';
+   }
+  });
  }catch(e){}
 }
 frame.addEventListener('load',repairSite);
