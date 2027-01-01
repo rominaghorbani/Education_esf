@@ -17,26 +17,26 @@ const pdfBase='https://raw.githubusercontent.com/rominaghorbani/-ed/main/';
 function adjust(){
  try{
   const d=frame.contentDocument;
-  if(!d)return;
+  if(!d||!d.body)return;
   d.querySelectorAll('footer p').forEach(p=>{
    if(/طراحی و توسعه وب.?سایت\s*[:：]?\s*رومینا قربانی/.test(p.textContent))p.remove();
   });
-  const fixLinks=()=>{
-   d.querySelectorAll('a[href]').forEach(a=>{
-    const m=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
-    if(m){const target=pdfBase+'rastan-'+m[1]+'.pdf';if(a.getAttribute('href')!==target)a.setAttribute('href',target);}
-   });
-  };
-  fixLinks();
-  if(!d.__rastanObserver){
-   d.__rastanObserver=new MutationObserver(fixLinks);
-   d.__rastanObserver.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
-  }
+  d.querySelectorAll('a[href]').forEach(a=>{
+   const m=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
+   if(m){
+    const target=pdfBase+'rastan-'+m[1]+'.pdf';
+    if(a.getAttribute('href')!==target)a.setAttribute('href',target);
+   }
+  });
   frame.style.height=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight,600)+'px';
+  if(!d.__siteObserver){
+   d.__siteObserver=new MutationObserver(adjust);
+   d.__siteObserver.observe(d.body,{subtree:true,childList:true});
+  }
  }catch(e){}
 }
 frame.addEventListener('load',adjust);
-setInterval(adjust,700);
+window.addEventListener('resize',adjust);
 </script>
 </body>
 </html>
