@@ -24,7 +24,12 @@ function repairSite(){
   // Render the same first workshop record directly on the homepage.
   // Keep the original events array intact so it remains first in the archive.
   try{
-   w.eval("$('#hEv').innerHTML=evCard(0);const p=$('#hEv img');if(p){p.loading='eager';p.decoding='sync';p.fetchPriority='high';}");
+   const homeEvent=d.querySelector('#hEv');
+   if(homeEvent&&typeof w.evCard==='function'){
+    homeEvent.innerHTML=w.evCard(0);
+    const poster=homeEvent.querySelector('img');
+    if(poster){poster.loading='eager';poster.decoding='sync';poster.fetchPriority='high';}
+   }
   }catch(e){}
   const updateStamp=d.querySelector('footer .fst');
   if(updateStamp)updateStamp.textContent='آخرین بروزرسانی: ۱۱ دی ۱۴۰۵';
