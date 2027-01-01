@@ -24,7 +24,7 @@ function adjust(){
   const fixLinks=()=>{
    d.querySelectorAll('a[href]').forEach(a=>{
     const m=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
-    if(m)a.href=pdfBase+'rastan-'+m[1]+'.pdf';
+    if(m){a.href=pdfBase+'rastan-'+m[1]+'.pdf';a.target='_blank';a.rel='noopener';}
    });
   };
   fixLinks();
