@@ -10,7 +10,7 @@ iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}
 </style>
 </head>
 <body>
-<iframe id="site" title="وب‌سایت انجمن علمی علوم تربیتی دانشگاه اصفهان" src="./نسخه نهایی انجمن.html"></iframe>
+<iframe id="site" title="وب‌سایت انجمن علمی علوم تربیتی دانشگاه اصفهان" src="./نسخه نهایی انجمن.html?v=20270101"></iframe>
 <script>
 const frame=document.getElementById('site');
 const pdfBase='https://raw.githubusercontent.com/rominaghorbani/-ed/main/';
@@ -19,7 +19,7 @@ function repairSite(){
   const d=frame.contentDocument,w=frame.contentWindow;
   if(!d||!d.body)return;
   const style=d.createElement('style');
-  style.textContent='#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}';
+  style.textContent='#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}#hEv .ev img{display:block!important;visibility:visible!important;opacity:1!important}';
   d.head.appendChild(style);
   // Render the same first workshop record directly on the homepage.
   // Keep the original events array intact so it remains first in the archive.
@@ -28,7 +28,7 @@ function repairSite(){
    if(homeEvent&&typeof w.evCard==='function'){
     homeEvent.innerHTML=w.evCard(0);
     const poster=homeEvent.querySelector('img');
-    if(poster){poster.loading='eager';poster.decoding='sync';poster.fetchPriority='high';}
+    if(poster){poster.removeAttribute('loading');poster.decoding='async';poster.fetchPriority='high';poster.style.display='block';poster.style.visibility='visible';poster.style.opacity='1';}
    }
   }catch(e){}
   const updateStamp=d.querySelector('footer .fst');
