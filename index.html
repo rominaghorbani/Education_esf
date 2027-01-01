@@ -19,33 +19,15 @@ function repairSite(){
   const d=frame.contentDocument,w=frame.contentWindow;
   if(!d||!d.body)return;
   const style=d.createElement('style');
-  style.textContent='#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}.ev-placeholder{height:220px;border-radius:14px;margin-bottom:10px;display:grid;place-items:center;background:linear-gradient(135deg,#14206b,#2a3fb5);color:#f5b82e;font-size:54px}';
+  style.textContent='#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}';
   d.head.appendChild(style);
-  // Reuse the real workshop card from the existing event list.
-  // This preserves its original poster, profile, details and interactions.
-  const featuredTitle='نقشه‌ی راه کنکور ارشد';
-  const homeEvent=d.querySelector('#hEv');
-  const archive=d.querySelector('#evGrid');
-  let realFeatured=null;
-  function restoreFeaturedWorkshop(){
-   if(!archive||!homeEvent)return;
-   if(!realFeatured){
-    realFeatured=Array.from(archive.querySelectorAll('.card.ev')).find(card=>(card.innerText||card.textContent||'').includes(featuredTitle))||null;
-    if(realFeatured){
-     homeEvent.replaceChildren(realFeatured.cloneNode(true));
-     realFeatured.remove();
-    }
-   }else{
-    Array.from(archive.querySelectorAll('.card.ev')).forEach(card=>{
-     if((card.innerText||card.textContent||'').includes(featuredTitle))card.remove();
-    });
-   }
-  }
-  restoreFeaturedWorkshop();
-  if(archive){
-   const observer=new MutationObserver(restoreFeaturedWorkshop);
-   observer.observe(archive,{childList:true,subtree:true});
-  }
+  // Render the same first workshop record directly on the homepage.
+  // Keep the original events array intact so it remains first in the archive.
+  try{
+   w.eval("$('#hEv').innerHTML=evCard(0);const p=$('#hEv img');if(p){p.loading='eager';p.decoding='sync';p.fetchPriority='high';}");
+  }catch(e){}
+  const updateStamp=d.querySelector('footer .fst');
+  if(updateStamp)updateStamp.textContent='آخرین بروزرسانی: ۱۱ دی ۱۴۰۵';
   d.querySelectorAll('footer .fcr').forEach(e=>e.remove());
   d.querySelectorAll('footer a').forEach(a=>{
    const txt=(a.textContent||'').trim();
