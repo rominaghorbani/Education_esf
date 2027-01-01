@@ -37,9 +37,9 @@ function repairSite(){
    const pdf=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
    if(pdf)a.href=pdfBase+'rastan-'+pdf[1]+'.pdf';
   });
+  // Keep the browser's history scroll position. The inner site's route()
+  // already restores the saved homepage position when navigating back.
   try{w.history.scrollRestoration='manual';}catch(e){}
-  w.addEventListener('hashchange',()=>{setTimeout(()=>{w.scrollTo(0,0);requestAnimationFrame(()=>w.scrollTo(0,0));},0);});
-  w.addEventListener('pageshow',()=>w.scrollTo(0,0));
  }catch(e){}
 }
 frame.addEventListener('load',repairSite);
