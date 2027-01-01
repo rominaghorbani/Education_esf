@@ -37,13 +37,22 @@ function repairSite(){
    const pdf=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
    if(pdf)a.href=pdfBase+'rastan-'+pdf[1]+'.pdf';
   });
-  // Keep the homepage position and feature the already-listed workshop only on home.
+  // Preserve the homepage scroll and keep the featured workshop out of the archive list.
   try{
    const fix=d.createElement('script');
    fix.textContent=`(function(){
+    const title='کارگاه آموزشی: نقشه‌ی راه کنکور ارشد، ویژه‌ی گرایش‌های ارشد علوم تربیتی';
+    function prune(){
+     document.querySelectorAll('#evGrid .ev').forEach(card=>{
+      if((card.innerText||card.textContent||'').includes(title))card.remove();
+     });
+    }
     try{
-     const i=EV.findIndex(e=>e.n==='کارگاه آموزشی: نقشه‌ی راه کنکور ارشد، ویژه‌ی گرایش‌های ارشد علوم تربیتی'&&e.w==='ارائه‌دهنده: فاطمه فرجی');
-     if(i>=0){EV.splice(i,1);renderEv();}
+     const original=window.renderEv;
+     if(typeof original==='function'){
+      window.renderEv=function(){original.apply(this,arguments);prune();};
+      prune();
+     }
     }catch(e){}
     const KEY='eduHomeScroll';
     let saved=0;
