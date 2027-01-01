@@ -47,22 +47,22 @@ function repairSite(){
     }catch(e){}
     const KEY='eduHomeScroll';
     let saved=0;
-    try{saved=Math.max(0,Number(w.sessionStorage.getItem(KEY)||0))}catch(e){}
+    try{saved=Math.max(0,Number(window.sessionStorage.getItem(KEY)||0))}catch(e){}
     d.addEventListener('click',function(e){
      const a=e.target.closest&&e.target.closest('a[href^="#"]');
      if(!a)return;
-     const current=(w.location.hash.slice(1)||'home').split(':')[0];
+     const current=(window.location.hash.slice(1)||'home').split(':')[0];
      const target=(a.getAttribute('href')||'').slice(1).split(':')[0];
      if(current==='home'&&target&&target!=='home'){
-      saved=w.scrollY;
-      try{w.sessionStorage.setItem(KEY,String(saved))}catch(e){}
+      saved=window.scrollY;
+      try{window.sessionStorage.setItem(KEY,String(saved))}catch(e){}
      }
     },true);
     w.addEventListener('hashchange',function(){
-     const target=(w.location.hash.slice(1)||'home').split(':')[0];
+     const target=(window.location.hash.slice(1)||'home').split(':')[0];
      if(target==='home'){
-      try{saved=Math.max(0,Number(w.sessionStorage.getItem(KEY)||saved))}catch(e){}
-      w.requestAnimationFrame(function(){w.scrollTo({top:saved,behavior:'instant'})});
+      try{saved=Math.max(0,Number(window.sessionStorage.getItem(KEY)||saved))}catch(e){}
+      window.requestAnimationFrame(function(){window.scrollTo({top:saved,behavior:'instant'})});
      }
     });
    })();`;
