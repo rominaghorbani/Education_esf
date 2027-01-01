@@ -16,28 +16,30 @@ const frame=document.getElementById('site');
 const pdfBase='https://raw.githubusercontent.com/rominaghorbani/-ed/main/';
 function repairSite(){
  try{
-  const d=frame.contentDocument;
+  const d=frame.contentDocument,w=frame.contentWindow;
   if(!d||!d.body)return;
-  d.querySelectorAll('footer p').forEach(p=>{
-   if(/طراحی و توسعه وب.?سایت\s*[:：]?\s*رومینا قربانی/.test(p.textContent))p.remove();
-  });
-  const newest=d.querySelector('#evGrid .card.ev');
+  const style=d.createElement('style');
+  style.textContent='#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}.ev-placeholder{height:220px;border-radius:14px;margin-bottom:10px;display:grid;place-items:center;background:linear-gradient(135deg,#14206b,#2a3fb5);color:#f5b82e;font-size:54px}';
+  d.head.appendChild(style);
   const homeEvent=d.querySelector('#hEv');
-  if(newest&&homeEvent)homeEvent.innerHTML=newest.outerHTML;
-  d.querySelectorAll('a[href]').forEach(a=>{
-   const href=a.getAttribute('href')||'';
-   const pdf=href.match(/rastan-([1-4])\.pdf/);
-   if(pdf)a.setAttribute('href',pdfBase+'rastan-'+pdf[1]+'.pdf');
-   if(a.closest('#contact')&&/^https?:/i.test(a.href)){
-    a.target='_blank';
-    a.rel='noopener noreferrer';
-   }
-   if(href==='https://nshn.ir/92sbZ9UUIxa-ul'){
-    a.href='https://www.google.com/maps/search/?api=1&query=دانشکده+علوم+تربیتی+و+روان‌شناسی+دانشگاه+اصفهان';
-    a.target='_blank';
-    a.rel='noopener noreferrer';
-   }
+  if(homeEvent){
+   homeEvent.innerHTML='<div class="card ev"><div class="ev-placeholder" aria-hidden="true">🎓</div><span class="tag">کارگاه آموزشی</span><h3>کارگاه آموزشی: نقشه‌ی راه کنکور ارشد، ویژه‌ی گرایش‌های ارشد علوم تربیتی</h3><p>یکشنبه ۱ آذر ۱۴۰۵، ساعت ۱۲ | رایگان</p><p>ارائه‌دهنده: فاطمه فرجی</p><button class="xb" type="button" onclick="this.closest(\'.card\').classList.toggle(\'open\')">توضیحات برنامه ▾</button><div class="xp">کارگاه آموزشی نقشه‌ی راه کنکور ارشد، ویژه‌ی گرایش‌های ارشد علوم تربیتی؛ ارائه‌دهنده: فاطمه فرجی.</div></div>';
+  }
+  d.querySelectorAll('footer .fcr').forEach(e=>e.remove());
+  d.querySelectorAll('footer a').forEach(a=>{
+   const txt=(a.textContent||'').trim();
+   if(/تلگرام/.test(txt))a.href='https://t.me/educational_ui_esf';
+   if(/ایتا/.test(txt))a.href='https://eitaa.com/educational_ui_esf';
+   if(/اینستاگرام/.test(txt))a.href='https://www.instagram.com/educational_ui_esf/';
+   if(/لینکدین/.test(txt))a.href='https://www.linkedin.com/in/atu-educational-technology-student-scientific-association-090787380/';
+   if(/دفتر کار انجمن/.test(txt))a.href='https://www.google.com/maps/search/?api=1&query=دانشکده+علوم+تربیتی+و+روان‌شناسی+دانشگاه+اصفهان';
+   if(/^https?:/i.test(a.href)){a.target='_blank';a.rel='noopener noreferrer';}
+   const pdf=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
+   if(pdf)a.href=pdfBase+'rastan-'+pdf[1]+'.pdf';
   });
+  try{w.history.scrollRestoration='manual';}catch(e){}
+  w.addEventListener('hashchange',()=>{setTimeout(()=>{w.scrollTo(0,0);requestAnimationFrame(()=>w.scrollTo(0,0));},0);});
+  w.addEventListener('pageshow',()=>w.scrollTo(0,0));
  }catch(e){}
 }
 frame.addEventListener('load',repairSite);
