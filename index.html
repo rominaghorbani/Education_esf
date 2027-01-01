@@ -3,66 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14206b">
 <title>انجمن علمی علوم تربیتی دانشگاه اصفهان</title>
 <style>
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff}
-iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}
+html,body{margin:0;min-height:100%;width:100%;background:#fff}
+body{overflow-x:hidden;overscroll-behavior-y:auto}
+#load-state{min-height:100dvh;display:grid;place-items:center;font-family:Tahoma,sans-serif;color:#14206b}
 </style>
 </head>
 <body>
-<iframe id="site" title="وب‌سایت انجمن علمی علوم تربیتی دانشگاه اصفهان" src="./نسخه نهایی انجمن.html?v=20270101"></iframe>
+<div id="load-state">در حال بارگذاری وب‌سایت انجمن…</div>
 <script>
-const frame=document.getElementById('site');
-const pdfBase='https://raw.githubusercontent.com/rominaghorbani/-ed/main/';
-let savedHomeY=0;
-function repairSite(){
+(async()=>{
  try{
-  const d=frame.contentDocument,w=frame.contentWindow;
-  if(!d||!d.body)return;
-  const style=d.createElement('style');
-  style.textContent='#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}#hEv .ev img{display:block!important;visibility:visible!important;opacity:1!important}';
-  d.head.appendChild(style);
-  // Render the same first workshop record directly on the homepage.
-  // Keep the original events array intact so it remains first in the archive.
-  try{
-   const homeEvent=d.querySelector('#hEv');
-   if(homeEvent&&typeof w.evCard==='function'){
-    homeEvent.innerHTML=w.evCard(0);
-    const poster=homeEvent.querySelector('img');
-    if(poster){poster.removeAttribute('loading');poster.decoding='async';poster.fetchPriority='high';poster.style.display='block';poster.style.visibility='visible';poster.style.opacity='1';}
-   }
-  }catch(e){}
-  const updateStamp=d.querySelector('footer .fst');
-  if(updateStamp)updateStamp.textContent='آخرین بروزرسانی: ۱۱ دی ۱۴۰۵';
-  d.querySelectorAll('footer .fcr').forEach(e=>e.remove());
-  d.querySelectorAll('footer a').forEach(a=>{
-   const txt=(a.textContent||'').trim();
-   if(/تلگرام/.test(txt))a.href='https://t.me/educational_ui_esf';
-   if(/ایتا/.test(txt))a.href='https://eitaa.com/educational_ui_esf';
-   if(/اینستاگرام/.test(txt))a.href='https://www.instagram.com/educational_ui_esf/';
-   if(/لینکدین/.test(txt))a.href='https://www.linkedin.com/in/atu-educational-technology-student-scientific-association-090787380/';
-   if(/دفتر کار انجمن/.test(txt))a.href='https://www.google.com/maps/search/?api=1&query=دانشکده+علوم+تربیتی+و+روان‌شناسی+دانشگاه+اصفهان';
-   if(/^https?:/i.test(a.href)){a.target='_blank';a.rel='noopener noreferrer';}
-   const pdf=(a.getAttribute('href')||'').match(/rastan-([1-4])\.pdf/);
-   if(pdf)a.href=pdfBase+'rastan-'+pdf[1]+'.pdf';
-  });
-  // Preserve the exact homepage scroll position across internal navigation and browser back.
-  try{
-   w.history.scrollRestoration='manual';
-   if(!w.__associationScrollHook){
-    w.__associationScrollHook=true;
-    d.addEventListener('click',ev=>{
-     const tile=ev.target&&ev.target.closest?ev.target.closest('a.tile[data-r]'):null;
-     if(tile&&(!w.location.hash||w.location.hash==='#home'))savedHomeY=w.scrollY;
-    },true);
-    w.addEventListener('hashchange',()=>{
-     if(!w.location.hash||w.location.hash==='#home')w.setTimeout(()=>w.scrollTo({top:savedHomeY,behavior:'instant'}),0);
-    });
-   }
-  }catch(e){}
- }catch(e){}
-}
-frame.addEventListener('load',repairSite);
+  const response=await fetch('./نسخه نهایی انجمن.html?v=20270101-2',{cache:'no-cache'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  let html=await response.text();
+  if(!html.includes("function route(){")||!html.includes("const PDF=['rastan-1.pdf'"))throw new Error('نسخه اصلی سایت قابل شناسایی نیست.');
+  const replacements=[["const PDF=['rastan-1.pdf','rastan-2.pdf','rastan-3.pdf','rastan-4.pdf'];","const PDF=[1,2,3,4].map(n=>'https://github.com/rominaghorbani/-ed/raw/refs/heads/main/rastan-'+n+'.pdf?download=1');"],["$('#hEv').innerHTML=evCard(EV.length-1);","$('#hEv').innerHTML=evCard(0);const featuredPoster=$('#hEv .ev img');if(featuredPoster){featuredPoster.loading='eager';featuredPoster.fetchPriority='high';featuredPoster.decoding='async'}"],["let LASTO=-1;function renderOrb(){let k;do{k=Math.floor(Math.random()*OC.length)}while(k==LASTO&&OC.length>1);LASTO=k;const oc=OC[k],on=oc[1].length;","let LASTO=-1;try{LASTO=Number(sessionStorage.getItem('ui_last_orb')??-1)}catch(e){}function renderOrb(){let k;do{k=Math.floor(Math.random()*OC.length)}while(k==LASTO&&OC.length>1);LASTO=k;try{sessionStorage.setItem('ui_last_orb',String(k))}catch(e){}const oc=OC[k],on=oc[1].length;"],["const WD=['کارگاه و دوره','نشریه‌ی رستن','مقاله و پژوهش','گفت‌وگو با استادان','تعلیم و تربیت','مدیریت آموزشی'];let wi=0,ci=0,dl=0;","const WD=['کارگاه و دوره','نشریه‌ی رستن','مقاله و پژوهش','گفت‌وگو با استادان','تعلیم و تربیت','مدیریت آموزشی'];let wi=Math.floor(Math.random()*WD.length),ci=0,dl=0;try{const previousWord=Number(sessionStorage.getItem('ui_last_word')??-1);if(WD.length>1&&wi===previousWord)wi=(wi+1)%WD.length;sessionStorage.setItem('ui_last_word',String(wi))}catch(e){}"],["let curV='home',homeY=0,__top=0,firstR=1;","let routeScroll={};try{routeScroll=JSON.parse(sessionStorage.getItem('ui_route_scroll')||'{}')}catch(e){routeScroll={}}let curV='home',homeY=Number(routeScroll.home)||0,__top=0,firstR=1,lastRouteKey=location.hash.slice(1)||'home';history.scrollRestoration='manual';addEventListener('scroll',()=>{routeScroll[lastRouteKey]=window.scrollY;if(lastRouteKey==='home')homeY=window.scrollY;try{sessionStorage.setItem('ui_route_scroll',JSON.stringify(routeScroll))}catch(e){}},{passive:true});"],["function route(){const hh=location.hash.slice(1)||'home',h=hh.split(':')[0],harg=hh.split(':')[1]||'';$$('.tile').forEach(t=>{const on=t.dataset.r==h;t.classList.toggle('act',on);on?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')});document.body.classList.remove('so');if(h=='contact'){setTimeout(()=>$('#contact').scrollIntoView({behavior:'smooth'}),420);return}\nconst v=VW.includes(h)?h:'home';if(curV=='home'&&v!='home')homeY=window.scrollY;\n$$('.view').forEach(x=>x.classList.toggle('on',x.id=='v-'+v));if(v=='programs')setEvF(harg||'all');\nif(v=='home'&&curV!='home'&&!__top)window.scrollTo({top:homeY,behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});\n__top=0;curV=v;document.title=(v=='home'?'':TT[v]+' | ')+'انجمن علمی علوم تربیتی دانشگاه اصفهان';\nif(!firstR){$('#live').textContent='صفحه‌ی '+TT[v];$('#content').focus({preventScroll:true})}firstR=0;watch()}","function route(){const hh=location.hash.slice(1)||'home',h=hh.split(':')[0],harg=hh.split(':')[1]||'',previousKey=lastRouteKey; if(!firstR){routeScroll[previousKey]=window.scrollY;if(previousKey==='home')homeY=window.scrollY;try{sessionStorage.setItem('ui_route_scroll',JSON.stringify(routeScroll))}catch(e){}}$$('.tile').forEach(t=>{const on=t.dataset.r==h;t.classList.toggle('act',on);on?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')});document.body.classList.remove('so');if(h=='contact'){const contactY=routeScroll[hh];lastRouteKey=hh;curV='contact';setTimeout(()=>{if(contactY!==undefined)window.scrollTo({top:contactY,behavior:'auto'});else $('#contact').scrollIntoView({behavior:'smooth'})},420);__top=0;firstR=0;return}\nconst v=VW.includes(h)?h:'home';$$('.view').forEach(x=>x.classList.toggle('on',x.id=='v-'+v));if(v=='programs')setEvF(harg||'all');const targetY=routeScroll[hh]??(v==='home'?homeY:0);lastRouteKey=hh;curV=v;if(__top)window.scrollTo({top:0,behavior:'auto'});else if(firstR||previousKey!==hh)window.scrollTo({top:targetY,behavior:'auto'});else window.scrollTo({top:0,behavior:'auto'});__top=0;document.title=(v=='home'?'':TT[v]+' | ')+'انجمن علمی علوم تربیتی دانشگاه اصفهان';if(!firstR){$('#live').textContent='صفحه‌ی '+TT[v];$('#content').focus({preventScroll:true})}firstR=0;watch()}"],["آخرین بروزرسانی: ۲۶ آبان ۱۴۰۵","آخرین بروزرسانی: ۱۱ دی ۱۴۰۵"]];
+  for(const [before,after] of replacements){
+   const count=html.split(before).length-1;
+   if(count!==1)throw new Error('تطبیق کد ناموفق: '+count);
+   html=html.replace(before,after);
+  }
+  const patchScript="(function(){\n const d=document;\n const style=d.createElement('style');\n style.textContent='#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}#hEv .ev img{display:block!important;visibility:visible!important;opacity:1!important}';\n d.head.appendChild(style);\n const stamp=d.querySelector('footer .fst');\n if(stamp)stamp.textContent='آخرین بروزرسانی: ۱۱ دی ۱۴۰۵';\n d.querySelectorAll('footer .fcr').forEach(e=>e.remove());\n d.querySelectorAll('footer a').forEach(a=>{\n  const label=(a.textContent||'').trim();\n  if(/تلگرام/.test(label))a.href='https://t.me/educational_ui_esf';\n  if(/ایتا/.test(label))a.href='https://eitaa.com/educational_ui_esf';\n  if(/اینستاگرام/.test(label))a.href='https://www.instagram.com/educational_ui_esf/';\n  if(/لینکدین/.test(label))a.href='https://www.linkedin.com/in/atu-educational-technology-student-scientific-association-090787380/';\n  if(/دفتر کار انجمن/.test(label))a.href='https://www.google.com/maps/search/?api=1&query=دانشکده+علوم+تربیتی+و+روان‌شناسی+دانشگاه+اصفهان';\n  if(/^https?:/i.test(a.href)){a.target='_blank';a.rel='noopener noreferrer'}\n });\n d.querySelectorAll('.card.mg .xp a.btn.y').forEach(a=>{\n  const m=(a.getAttribute('href')||'').match(/rastan-([1-4])\\.pdf/);\n  if(m){a.href='https://github.com/rominaghorbani/-ed/raw/refs/heads/main/rastan-'+m[1]+'.pdf?download=1';a.removeAttribute('target');a.setAttribute('download','rastan-'+m[1]+'.pdf');a.rel='noopener'}\n });\n const poster=d.querySelector('#hEv .ev img');\n if(poster){poster.removeAttribute('loading');poster.loading='eager';poster.decoding='async';poster.fetchPriority='high';poster.style.display='block';poster.style.visibility='visible';poster.style.opacity='1'}\n})();";
+  html=html.replace('</head>',"<style>#drawer .panel{bottom:auto!important;height:auto!important;max-height:100dvh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}#tiles{padding-bottom:0!important;margin-bottom:0!important}#hEv .ev img{display:block!important;visibility:visible!important;opacity:1!important}</style></head>");
+  html=html.replace('</body>','<script>'+patchScript+'</scr'+'ipt></body>');
+  document.open();document.write(html);document.close();
+ }catch(error){
+  document.body.innerHTML='<div id="load-state" style="padding:24px;text-align:center;display:block"><p>بارگذاری سایت انجام نشد.</p><button onclick="location.reload()" style="margin-top:12px;padding:10px 18px">تلاش دوباره</button></div>';
+  console.error(error);
+ }
+})();
 </script>
 </body>
 </html>
